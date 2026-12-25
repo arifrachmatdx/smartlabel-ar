@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/detectors/netto_detector.dart';
-import 'package:smartlabelar/core/models/parameter_result.dart';
+import 'package:smartlabel/core/detectors/netto_detector.dart';
+import 'package:smartlabel/core/models/parameter_result.dart';
 
 void main() {
   late NettoDetector detector;
@@ -171,6 +171,91 @@ void main() {
     test('OCR "8erat Bersih : 100 gr" → found', () {
       expect(
         detector.detect('8erat Bersih : 100 gr').status,
+        DetectionStatus.found,
+      );
+    });
+
+    test('OCR "Berat Bersihi" + satuan → found', () {
+      expect(
+        detector.detect('Berat Bersihi\n100 gr').status,
+        DetectionStatus.found,
+      );
+      expect(
+        detector.detect('Berat Bersihi : 250 ml').status,
+        DetectionStatus.found,
+      );
+      expect(
+        detector.detect('Berat Bersihh 80 g').status,
+        DetectionStatus.found,
+      );
+    });
+
+    test('OCR "Berat Bersil" + "100 gr" → found', () {
+      final result = detector.detect('Berat Bersil : 100 gr');
+      expect(result.status, DetectionStatus.found);
+      expect(result.detectedText, contains('100'));
+      expect(result.detectedText, contains('berat bersih'));
+    });
+
+    test('angka dan satuan tanpa kata netto belum found', () {
+      expect(
+        detector.detect('P-IRT 2053273080314 100 gr').status,
+        DetectionStatus.needsVerification,
+      );
+      expect(
+        detector.detect('isi kemasan 250 ml').status,
+        DetectionStatus.needsVerification,
+      );
+      expect(
+        detector.detect('Kemasan produk 80 g').status,
+        DetectionStatus.needsVerification,
+      );
+    });
+
+    test('berat bersih valid untuk berbagai angka dan satuan', () {
+      const samples = [
+        'Berat Bersih : 50 gr',
+        'Berat Bersih: 75 gram',
+        'Isi Bersih 330 ml',
+        'Netto 2 kg',
+        'Net Weight 1.25 kg',
+        'Berat Bersil : 40 gr',
+        'Isi Bersih : 1,5 liter',
+      ];
+      for (final sample in samples) {
+        expect(
+          detector.detect(sample).status,
+          DetectionStatus.found,
+          reason: sample,
+        );
+      }
+    });
+
+    test('OCR "100 9r" → found', () {
+      expect(detector.detect('Berat Bersih : 100 9r').status, DetectionStatus.found);
+    });
+
+    test('kata bersih dan angka di frame terpisah → found', () {
+      final result = detector.detect(
+        'Berat Bersil\nHALAL-ID.32110001375450622\nP-IRT NO 2053273080314-28\n100 gr',
+      );
+      expect(result.status, DetectionStatus.found);
+      expect(result.detectedText, contains('100'));
+    });
+
+    test('baris nilai gizi tidak jadi netto, berapa pun angkanya', () {
+      expect(
+        detector.detect('Takaran Saji / Serving Size 30 g Informasi Nilai Gizi').status,
+        DetectionStatus.notDetected,
+      );
+      expect(
+        detector.detect('Protein 12 g Lemak 8 g Karbohidrat 45 g').status,
+        DetectionStatus.notDetected,
+      );
+      expect(
+        detector
+            .detect('Komposisi gula terigu. Berat Bersih: 250 g')
+            .status,
         DetectionStatus.found,
       );
     });

@@ -1,6 +1,6 @@
 {
-    "name": "smartlabelar",
-    "short_name": "smartlabelar",
+    "name": "SmartLabel",
+    "short_name": "SmartLabel",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

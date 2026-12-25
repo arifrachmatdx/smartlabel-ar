@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/detectors/allergen_detector.dart';
-import 'package:smartlabelar/core/detectors/composition_detector.dart';
-import 'package:smartlabelar/core/detectors/expiry_detector.dart';
-import 'package:smartlabelar/core/detectors/halal_detector.dart';
-import 'package:smartlabelar/core/detectors/nutrition_detector.dart';
-import 'package:smartlabelar/core/detectors/producer_detector.dart';
-import 'package:smartlabelar/core/models/parameter_result.dart';
+import 'package:smartlabel/core/detectors/allergen_detector.dart';
+import 'package:smartlabel/core/detectors/composition_detector.dart';
+import 'package:smartlabel/core/detectors/expiry_detector.dart';
+import 'package:smartlabel/core/detectors/halal_detector.dart';
+import 'package:smartlabel/core/detectors/nutrition_detector.dart';
+import 'package:smartlabel/core/detectors/producer_detector.dart';
+import 'package:smartlabel/core/models/parameter_result.dart';
 
 void main() {
   group('HalalDetector', () {
@@ -87,6 +87,37 @@ void main() {
       expect(
         detector.detect('lihat komposisi').status,
         DetectionStatus.needsVerification,
+      );
+    });
+
+    test('OCR "Kompossi" dan ejaan bahan rusak → found', () {
+      expect(
+        detector
+            .detect(
+              'Kompossi: Teriau, Kelu Edan, Margarin, Telur, Santn, Garam',
+            )
+            .status,
+        DetectionStatus.found,
+      );
+    });
+
+    test('OCR "Kompi" dengan daftar terpisah titik → found', () {
+      expect(
+        detector
+            .detect('Kompi:\nTeriau. Kelu Ede\nMargarin, Telur, Santn')
+            .status,
+        DetectionStatus.found,
+      );
+    });
+
+    test('kalimat pemasaran keju edam tidak jadi komposisi', () {
+      expect(
+        detector
+            .detect(
+              'cemilan gurih yang di buat dari keju edam pilihan berkualitas',
+            )
+            .status,
+        DetectionStatus.notDetected,
       );
     });
   });

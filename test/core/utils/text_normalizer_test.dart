@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/utils/text_normalizer.dart';
+import 'package:smartlabel/core/utils/text_normalizer.dart';
 
 void main() {
   group('TextNormalizer.normalize', () {

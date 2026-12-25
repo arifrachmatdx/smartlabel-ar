@@ -4,6 +4,7 @@ import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
 
 /// Viewer 3D kemasan (GLB) untuk halaman Hasil.
 class PackagingModelViewer extends StatelessWidget {
@@ -35,7 +36,7 @@ class PackagingModelViewer extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Text(
-                  'Model 3D belum bisa dimuat.',
+                  AppText.of(context).modelUnavailable,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.onSurfaceVariant,
@@ -179,7 +180,7 @@ class _RotateHintChip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                AppStrings.geserUntukMemutar,
+                AppText.of(context).geserUntukMemutar,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: AppColors.onSurface,
                       fontWeight: FontWeight.w600,

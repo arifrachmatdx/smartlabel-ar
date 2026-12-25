@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/catalog/product_catalog.dart';
-import 'package:smartlabelar/core/models/parameter_result.dart';
-import 'package:smartlabelar/core/models/scan_history_entry.dart';
-import 'package:smartlabelar/core/models/scan_result.dart';
+import 'package:smartlabel/core/catalog/product_catalog.dart';
+import 'package:smartlabel/core/models/parameter_result.dart';
+import 'package:smartlabel/core/models/scan_history_entry.dart';
+import 'package:smartlabel/core/models/scan_result.dart';
 
 void main() {
   group('ScanResult serialization', () {

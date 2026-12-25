@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/constants/app_data.dart';
-import 'package:smartlabelar/core/engine/evaluation_engine.dart';
-import 'package:smartlabelar/core/models/parameter_result.dart';
-import 'package:smartlabelar/core/services/simulation_scan_service.dart';
+import 'package:smartlabel/core/constants/app_data.dart';
+import 'package:smartlabel/core/engine/evaluation_engine.dart';
+import 'package:smartlabel/core/models/parameter_result.dart';
+import 'package:smartlabel/core/services/simulation_scan_service.dart';
 
 void main() {
   group('EvaluationEngine', () {

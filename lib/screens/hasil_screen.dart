@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_data.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
 import '../core/models/scan_result.dart';
 import '../core/services/official_lookup_service.dart';
 import '../core/services/recommendation_service.dart';
@@ -43,20 +44,21 @@ class _HasilScreenState extends State<HasilScreen> {
     if (!mounted) return;
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(AppStrings.hasilDisimpan)),
+      SnackBar(content: Text(AppText.of(context).hasilDisimpan)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppText.of(context);
     final parameters = _parameters;
     final scanResult = widget.scanResult;
 
     return Scaffold(
       appBar: widget.showAppBar
           ? AppBar(
-              title: const Text(AppStrings.hasil),
+              title: Text(text.hasil),
               actions: [
                 if (scanResult != null && parameters.isNotEmpty)
                   TextButton.icon(
@@ -67,7 +69,7 @@ class _HasilScreenState extends State<HasilScreen> {
                           : Icons.bookmark_add_outlined,
                     ),
                     label: Text(
-                      _saved ? 'Tersimpan' : AppStrings.simpanHasil,
+                      _saved ? text.tersimpan : text.simpanHasil,
                     ),
                   ),
               ],
@@ -80,12 +82,10 @@ class _HasilScreenState extends State<HasilScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!widget.showAppBar) ...[
-                Text(AppStrings.hasil, style: theme.textTheme.headlineSmall),
+                Text(text.hasil, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  parameters.isEmpty
-                      ? 'Belum ada hasil. Pindai label dari menu Scan, lalu tekan Deteksi Kemasan.'
-                      : 'Ringkasan evaluasi parameter label kemasan.',
+                  parameters.isEmpty ? text.resultEmpty : text.resultSummary,
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -93,7 +93,7 @@ class _HasilScreenState extends State<HasilScreen> {
               if (parameters.isEmpty)
                 AppCard(
                   child: Text(
-                    'Pindai label dari menu Scan, lalu tekan Deteksi Kemasan.',
+                    text.resultEmptyCard,
                     style: theme.textTheme.bodyMedium,
                   ),
                 )
@@ -112,7 +112,7 @@ class _HasilScreenState extends State<HasilScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppStrings.namaProduk,
+                          text.namaProduk,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: AppColors.onSurfaceVariant,
                           ),
@@ -127,7 +127,7 @@ class _HasilScreenState extends State<HasilScreen> {
                             when producer.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            AppStrings.produsen,
+                            text.produsen,
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: AppColors.onSurfaceVariant,
                             ),
@@ -160,7 +160,7 @@ class _HasilScreenState extends State<HasilScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Parameter Label',
+                        text.parameterLabel,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -175,7 +175,7 @@ class _HasilScreenState extends State<HasilScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  AppStrings.disclaimerOcr,
+                  text.disclaimerOcr,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceVariant,
                   ),
@@ -209,7 +209,7 @@ class _HasilScreenState extends State<HasilScreen> {
         );
       },
       icon: const Icon(Icons.tips_and_updates_outlined),
-      label: const Text(AppStrings.lihatRekomendasi),
+      label: Text(AppText.of(context).lihatRekomendasi),
     );
   }
 }
@@ -222,6 +222,7 @@ class _RecommendationSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppText.of(context);
     final missing = RecommendationService.forMissing(parameters);
     final toVerify = RecommendationService.forNeedsVerification(parameters);
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -238,44 +239,46 @@ class _RecommendationSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Rekomendasi', style: theme.textTheme.titleLarge),
+            Text(text.rekomendasi, style: theme.textTheme.titleLarge),
             const SizedBox(height: AppSpacing.md),
             if (missing.isEmpty && toVerify.isEmpty)
               Text(
-                'Informasi pada kemasan sudah lengkap.',
+                text.rekomendasiLengkap,
                 style: theme.textTheme.bodyMedium,
               )
             else ...[
               if (missing.isNotEmpty) ...[
                 Text(
-                  'Yang belum ada',
+                  text.yangBelumAda,
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ...missing.map(
                   (item) => _AdviceBlock(
-                    name: item.name,
-                    advice: item.advice,
+                    name: text.parameterName(item.name),
+                    advice: text.missingAdvice(item.name),
+                    parameterKey: item.name,
                   ),
                 ),
               ],
               if (toVerify.isNotEmpty) ...[
                 Text(
-                  'Perlu dicek lagi',
+                  text.perluDicek,
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ...toVerify.map(
                   (item) => _AdviceBlock(
-                    name: item.name,
-                    advice: item.advice,
+                    name: text.parameterName(item.name),
+                    advice: text.verifyAdvice(item.name),
+                    parameterKey: item.name,
                   ),
                 ),
               ],
             ],
             FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Mengerti'),
+              child: Text(text.mengerti),
             ),
           ],
         ),
@@ -288,10 +291,12 @@ class _AdviceBlock extends StatelessWidget {
   const _AdviceBlock({
     required this.name,
     required this.advice,
+    required this.parameterKey,
   });
 
   final String name;
   final String advice;
+  final String parameterKey;
 
   @override
   Widget build(BuildContext context) {
@@ -310,11 +315,12 @@ class _AdviceBlock extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(advice, style: theme.textTheme.bodyMedium),
-          if (OfficialLookupService.hasOfficialCheck(name))
+          if (OfficialLookupService.hasOfficialCheck(parameterKey))
             TextButton.icon(
-              onPressed: () => OfficialLookupService.openOfficialSite(name),
+              onPressed: () =>
+                  OfficialLookupService.openOfficialSite(parameterKey),
               icon: const Icon(Icons.open_in_new_rounded, size: 16),
-              label: Text(OfficialLookupService.buttonLabel(name)),
+              label: Text(AppText.of(context).checkButton(parameterKey)),
             ),
         ],
       ),

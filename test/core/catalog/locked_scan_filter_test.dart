@@ -1,9 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/catalog/locked_scan_filter.dart';
-import 'package:smartlabelar/core/catalog/product_catalog.dart';
-import 'package:smartlabelar/core/models/ocr_text_block.dart';
+import 'package:smartlabel/core/catalog/locked_scan_filter.dart';
+import 'package:smartlabel/core/catalog/product_catalog.dart';
+import 'package:smartlabel/core/models/ocr_text_block.dart';
 
 void main() {
   final telur = ProductCatalog.byId('telur_gabus_keju')!;

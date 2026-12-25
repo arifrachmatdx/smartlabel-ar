@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
 import '../widgets/app_card.dart';
 
 class TentangScreen extends StatelessWidget {
@@ -12,11 +13,10 @@ class TentangScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppText.of(context);
 
     return Scaffold(
-      appBar: showAppBar
-          ? AppBar(title: const Text(AppStrings.tentang))
-          : null,
+      appBar: showAppBar ? AppBar(title: Text(text.tentang)) : null,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: AppSpacing.pagePadding,
@@ -24,7 +24,7 @@ class TentangScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!showAppBar) ...[
-                Text(AppStrings.tentang, style: theme.textTheme.headlineSmall),
+                Text(text.tentang, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: AppSpacing.lg),
               ],
               const Center(
@@ -35,7 +35,7 @@ class TentangScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
-                AppStrings.appName,
+                text.appName,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: AppColors.primary,
@@ -43,7 +43,7 @@ class TentangScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Evaluasi Label Kemasan UMKM',
+                text.appSubtitle,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: AppColors.onSurfaceVariant,
@@ -54,10 +54,10 @@ class TentangScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Tujuan Aplikasi', style: theme.textTheme.titleMedium),
+                    Text(text.purposeTitle, style: theme.textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      AppStrings.appPurpose,
+                      text.appPurpose,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],
@@ -68,24 +68,24 @@ class TentangScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Fokus Penelitian', style: theme.textTheme.titleMedium),
+                    Text(text.researchTitle, style: theme.textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.md),
-                    const _InfoRow(
+                    _InfoRow(
                       icon: Icons.storefront_outlined,
-                      title: 'Pelaku UMKM',
-                      subtitle: 'Membantu memeriksa kelengkapan label produk',
+                      title: text.umkmTitle,
+                      subtitle: text.umkmSubtitle,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    const _InfoRow(
+                    _InfoRow(
                       icon: Icons.security_outlined,
-                      title: 'Informasi konsumen',
-                      subtitle: 'Mendorong label yang lebih jelas dan akurat',
+                      title: text.consumerTitle,
+                      subtitle: text.consumerSubtitle,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    const _InfoRow(
+                    _InfoRow(
                       icon: Icons.school_outlined,
-                      title: 'Penelitian akademik',
-                      subtitle: 'Dikembangkan sebagai bagian dari skripsi',
+                      title: text.academicTitle,
+                      subtitle: text.academicSubtitle,
                     ),
                   ],
                 ),
@@ -96,17 +96,17 @@ class TentangScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppStrings.kebijakanPrivasi,
+                      text.kebijakanPrivasi,
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      AppStrings.kebijakanPrivasiIsi,
+                      text.kebijakanPrivasiIsi,
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      AppStrings.disclaimerOcr,
+                      text.disclaimerOcr,
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -120,7 +120,7 @@ class TentangScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Versi 1.0.0',
+                text.versionLabel,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall,
               ),

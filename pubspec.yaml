@@ -1,4 +1,4 @@
-name: smartlabelar
+name: smartlabel
 description: "Aplikasi evaluasi kelengkapan label kemasan UMKM."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -41,6 +41,9 @@ dependencies:
   url_launcher: ^6.3.1
   shared_preferences: ^2.5.3
   model_viewer_plus: ^1.10.0
+  # 13.x pulls permission_handler_android 14.x (AGP 9 / built-in Kotlin).
+  # Pin to 12.x until Flutter/AGP can move past 8.11.1.
+  permission_handler: ^12.0.0
 
 dev_dependencies:
   flutter_test:

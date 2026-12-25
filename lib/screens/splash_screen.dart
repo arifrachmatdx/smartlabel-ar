@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
 import '../widgets/app_logo.dart';
 import 'main_shell.dart';
 
@@ -132,7 +133,7 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Column(
                         children: [
                           Text(
-                            AppStrings.appName,
+                            AppText.of(context).appName,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineMedium?.copyWith(
                               color: Colors.white,
@@ -142,7 +143,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            AppStrings.appTagline,
+                            AppText.of(context).appTagline,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: Colors.white.withValues(alpha: 0.88),
@@ -195,7 +196,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
-                          'Memuat aplikasi...',
+                          AppText.of(context).loadingApp,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: Colors.white.withValues(alpha: 0.75),
                           ),

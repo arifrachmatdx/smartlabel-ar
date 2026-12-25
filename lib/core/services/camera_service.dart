@@ -150,9 +150,7 @@ class CameraService {
 
   CameraServiceException _mapCameraException(CameraException error) {
     final code = error.code;
-    if (code == 'CameraAccessDenied' ||
-        code == 'CameraAccessDeniedWithoutPrompt' ||
-        code == 'CameraAccessRestricted') {
+    if (isPermissionDeniedCode(code)) {
       return CameraServiceException(
         'Izin kamera ditolak. Aktifkan izin kamera di pengaturan perangkat.',
         code: code,
@@ -164,5 +162,12 @@ class CameraService {
           : 'Gagal mengakses kamera ($code).',
       code: code,
     );
+  }
+
+  /// True jika [code] menandakan izin kamera ditolak / dibatasi.
+  static bool isPermissionDeniedCode(String? code) {
+    return code == 'CameraAccessDenied' ||
+        code == 'CameraAccessDeniedWithoutPrompt' ||
+        code == 'CameraAccessRestricted';
   }
 }

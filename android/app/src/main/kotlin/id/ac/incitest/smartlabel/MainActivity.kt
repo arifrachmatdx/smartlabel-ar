@@ -1,4 +1,4 @@
-package id.ac.iwu.smartlabelar
+package id.ac.incitest.smartlabel
 
 import io.flutter.embedding.android.FlutterActivity
 

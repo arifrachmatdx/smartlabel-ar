@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
 import '../core/models/packaging_level.dart';
 
 /// Kartu level kemasan dengan animasi bintang dan progress.
@@ -63,6 +64,7 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppText.of(context);
     final level = PackagingLevel.fromCounts(
       foundCount: widget.foundCount,
       totalCount: widget.totalCount,
@@ -116,7 +118,7 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppStrings.kelengkapanLabel,
+                    text.kelengkapanLabel,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: Colors.white.withValues(alpha: 0.95),
                       fontWeight: FontWeight.w600,
@@ -127,7 +129,7 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        'Level ${level.level}',
+                        text.levelLabel(level.level),
                         style: theme.textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -152,7 +154,7 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
                   const SizedBox(height: 6),
                   Center(
                     child: Text(
-                      _ratingLabel(level.starRating),
+                      text.starRating(level.starRating),
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: AppColors.accentMuted,
                         fontWeight: FontWeight.w700,
@@ -161,7 +163,7 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    level.title,
+                    text.packagingCopy(level.level).title,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -169,7 +171,7 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    level.message,
+                    text.packagingCopy(level.level).message,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.95),
                       height: 1.4,
@@ -187,7 +189,7 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${level.foundCount} dari ${level.totalCount} informasi ditemukan',
+                    text.foundInfo(level.foundCount, level.totalCount),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w500,
@@ -202,10 +204,6 @@ class _PackagingLevelCardState extends State<PackagingLevelCard>
     );
   }
 
-  static String _ratingLabel(double rating) {
-    final rounded = (rating * 10).round() / 10;
-    return '$rounded / 5 bintang';
-  }
 }
 
 /// Rating bintang 5 dengan isian proporsional persentase.

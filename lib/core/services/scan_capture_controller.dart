@@ -5,6 +5,7 @@ import '../catalog/locked_scan_filter.dart';
 import '../catalog/product_catalog.dart';
 import '../detectors/halal_detector.dart';
 import '../engine/evaluation_engine.dart';
+import '../l10n/scan_notice.dart';
 import '../models/parameter_result.dart';
 import '../models/scan_result.dart';
 import '../utils/camera_image_converter.dart';
@@ -46,7 +47,9 @@ class ScanCaptureController extends ChangeNotifier {
 
   ScanCaptureState _state = ScanCaptureState.cameraReady;
   String? _statusMessage = 'Buka menu Scan untuk mengaktifkan kamera.';
+  ScanNotice _notice = const ScanNotice(ScanNoticeKind.openScan);
   String? _errorMessage;
+  String? _errorCode;
   String? _latestRawText;
   ScanResult? _lastScanResult;
   bool _disposed = false;
@@ -57,12 +60,19 @@ class ScanCaptureController extends ChangeNotifier {
 
   ScanCaptureState get state => _state;
   String? get statusMessage => _statusMessage;
+  ScanNotice get notice => _notice;
   String? get errorMessage => _errorMessage;
+  String? get errorCode => _errorCode;
   String? get latestRawText => _latestRawText;
   ScanResult? get lastScanResult => _lastScanResult;
   ScanEvidenceCollector get evidence => _evidence;
   CameraController? get cameraController => _cameraService.controller;
   bool get isProcessingFrame => _isProcessingFrame;
+
+  /// True jika error terakhir karena izin kamera ditolak / dibatasi.
+  bool get isCameraPermissionDenied =>
+      CameraService.isPermissionDeniedCode(_errorCode) ||
+      (_errorMessage?.contains('Izin kamera ditolak') ?? false);
 
   bool get isCameraPreviewReady =>
       _cameraService.isInitialized &&
@@ -102,6 +112,7 @@ class ScanCaptureController extends ChangeNotifier {
     _setState(
       ScanCaptureState.initializingCamera,
       status: 'Menyiapkan kamera...',
+      notice: const ScanNotice(ScanNoticeKind.preparingCamera),
     );
 
     try {
@@ -110,6 +121,7 @@ class ScanCaptureController extends ChangeNotifier {
       _setState(
         ScanCaptureState.cameraReady,
         status: 'Kamera siap.',
+        notice: const ScanNotice(ScanNoticeKind.cameraReady),
       );
       if (autoStart) {
         await startScan(resetEvidence: true);
@@ -120,6 +132,8 @@ class ScanCaptureController extends ChangeNotifier {
         ScanCaptureState.error,
         status: error.message,
         error: error.message,
+        errorCode: error.code,
+        notice: _noticeForCamera(error),
       );
     } catch (error) {
       if (_disposed) return;
@@ -127,6 +141,7 @@ class ScanCaptureController extends ChangeNotifier {
         ScanCaptureState.error,
         status: 'Gagal membuka kamera.',
         error: '$error',
+        notice: const ScanNotice(ScanNoticeKind.openFailed),
       );
     }
   }
@@ -158,6 +173,7 @@ class ScanCaptureController extends ChangeNotifier {
       _setState(
         ScanCaptureState.scanning,
         status: 'Memindai otomatis...',
+        notice: const ScanNotice(ScanNoticeKind.scanning),
       );
     } on CameraServiceException catch (error) {
       if (_disposed) return;
@@ -166,6 +182,8 @@ class ScanCaptureController extends ChangeNotifier {
         ScanCaptureState.error,
         status: error.message,
         error: error.message,
+        errorCode: error.code,
+        notice: _noticeForCamera(error),
       );
     } catch (error) {
       if (_disposed) return;
@@ -174,6 +192,7 @@ class ScanCaptureController extends ChangeNotifier {
         ScanCaptureState.error,
         status: 'Gagal memulai pemindaian.',
         error: '$error',
+        notice: const ScanNotice(ScanNoticeKind.startFailed),
       );
     }
   }
@@ -188,6 +207,7 @@ class ScanCaptureController extends ChangeNotifier {
     _setState(
       ScanCaptureState.paused,
       status: 'Scan dijeda.',
+      notice: const ScanNotice(ScanNoticeKind.paused),
     );
   }
 
@@ -218,6 +238,7 @@ class ScanCaptureController extends ChangeNotifier {
       _setState(
         ScanCaptureState.cameraReady,
         status: 'Scan selesai.',
+        notice: const ScanNotice(ScanNoticeKind.finished),
       );
     }
     return result;
@@ -232,7 +253,14 @@ class ScanCaptureController extends ChangeNotifier {
 
   /// Dipanggil saat app kembali aktif di halaman Scan.
   Future<void> handleAppResumed() async {
-    if (_disposed || !_cameraService.isInitialized) return;
+    if (_disposed) return;
+    // Setelah user mengizinkan kamera di Settings, coba buka lagi.
+    if (!_cameraService.isInitialized) {
+      if (_state == ScanCaptureState.error) {
+        await initialize(autoStart: true);
+      }
+      return;
+    }
     if (_state == ScanCaptureState.paused ||
         _state == ScanCaptureState.cameraReady) {
       await resumeScan();
@@ -268,6 +296,7 @@ class ScanCaptureController extends ChangeNotifier {
     _setState(
       ScanCaptureState.processingFrame,
       status: 'Teks sedang diproses...',
+      notice: const ScanNotice(ScanNoticeKind.processingText),
     );
 
     try {
@@ -280,6 +309,7 @@ class ScanCaptureController extends ChangeNotifier {
           _setState(
             ScanCaptureState.scanning,
             status: 'Memindai otomatis...',
+            notice: const ScanNotice(ScanNoticeKind.scanning),
           );
         }
         return;
@@ -296,6 +326,10 @@ class ScanCaptureController extends ChangeNotifier {
             ScanCaptureState.scanning,
             status:
                 'Kemasan baru: ${identityMatch!.name}. Memindai ulang...',
+            notice: ScanNotice(
+              ScanNoticeKind.newPackage,
+              detail: identityMatch.name,
+            ),
           );
         }
       }
@@ -313,6 +347,10 @@ class ScanCaptureController extends ChangeNotifier {
               ScanCaptureState.scanning,
               status:
                   'Fokus: ${locked.name}. Arahkan kamera ke kemasan itu.',
+              notice: ScanNotice(
+                ScanNoticeKind.focusPackage,
+                detail: locked.name,
+              ),
             );
           }
           return;
@@ -328,6 +366,10 @@ class ScanCaptureController extends ChangeNotifier {
           _setState(
             ScanCaptureState.scanning,
             status: 'Fokus: $name. Arahkan kamera ke kemasan itu.',
+            notice: ScanNotice(
+              ScanNoticeKind.focusPackage,
+              detail: name,
+            ),
           );
         }
         return;
@@ -365,22 +407,28 @@ class ScanCaptureController extends ChangeNotifier {
             .toList();
         _lastFoundParameterName =
             newlyFound.isNotEmpty ? newlyFound.last.parameterName : null;
-        final lockHint = _evidence.lockedProduct == null
-            ? null
-            : 'Fokus: ${_evidence.lockedProduct!.name}. ';
         _setState(
           ScanCaptureState.parameterFound,
           status: _lastFoundParameterName == null
-              ? '${lockHint ?? ''}Parameter baru ditemukan.'
-              : '${lockHint ?? ''}Ditemukan: $_lastFoundParameterName',
+              ? 'Parameter baru ditemukan.'
+              : 'Ditemukan: $_lastFoundParameterName',
+          notice: _lastFoundParameterName == null
+              ? const ScanNotice(ScanNoticeKind.newParameter)
+              : ScanNotice(
+                  ScanNoticeKind.foundNamed,
+                  detail: _lastFoundParameterName,
+                ),
         );
       } else if (_state != ScanCaptureState.paused) {
-        final lockHint = _evidence.lockedProduct == null
-            ? 'Memindai otomatis...'
-            : 'Fokus: ${_evidence.lockedProduct!.name}.';
         _setState(
           ScanCaptureState.scanning,
-          status: '$lockHint ($foundCount dari $totalParameters ditemukan)',
+          status:
+              'Memindai otomatis... ($foundCount dari $totalParameters ditemukan)',
+          notice: ScanNotice(
+            ScanNoticeKind.scanningCount,
+            found: foundCount,
+            total: totalParameters,
+          ),
         );
       }
     } on OcrServiceException {
@@ -389,6 +437,7 @@ class ScanCaptureController extends ChangeNotifier {
         _setState(
           ScanCaptureState.scanning,
           status: 'Memindai otomatis...',
+          notice: const ScanNotice(ScanNoticeKind.scanning),
         );
       }
     } catch (_) {
@@ -396,6 +445,7 @@ class ScanCaptureController extends ChangeNotifier {
         _setState(
           ScanCaptureState.scanning,
           status: 'Memindai otomatis...',
+          notice: const ScanNotice(ScanNoticeKind.scanning),
         );
       }
     } finally {
@@ -419,14 +469,35 @@ class ScanCaptureController extends ChangeNotifier {
     }).toList(growable: false);
   }
 
+  ScanNotice _noticeForCamera(CameraServiceException error) {
+    if (CameraService.isPermissionDeniedCode(error.code)) {
+      return const ScanNotice(ScanNoticeKind.permissionDenied);
+    }
+    return switch (error.code) {
+      'no_cameras' => const ScanNotice(ScanNoticeKind.noCamera),
+      'missing_plugin' => const ScanNotice(ScanNoticeKind.missingPlugin),
+      'not_ready' => const ScanNotice(ScanNoticeKind.cameraNotReady),
+      _ => ScanNotice(ScanNoticeKind.cameraFailed, detail: error.code ?? ''),
+    };
+  }
+
   void _setState(
     ScanCaptureState next, {
     String? status,
     String? error,
+    String? errorCode,
+    ScanNotice? notice,
   }) {
     _state = next;
     _statusMessage = status;
-    _errorMessage = error;
+    if (notice != null) _notice = notice;
+    if (next == ScanCaptureState.error) {
+      _errorMessage = error;
+      _errorCode = errorCode;
+    } else {
+      _errorMessage = null;
+      _errorCode = null;
+    }
     notifyListeners();
   }
 

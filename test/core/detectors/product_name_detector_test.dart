@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/detectors/product_name_detector.dart';
-import 'package:smartlabelar/core/engine/evaluation_engine.dart';
+import 'package:smartlabel/core/detectors/product_name_detector.dart';
+import 'package:smartlabel/core/engine/evaluation_engine.dart';
 
 void main() {
   group('ProductNameDetector', () {

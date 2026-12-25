@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart';
 
 /// Konstanta teks & aset aplikasi.
 abstract final class AppStrings {
-  static const String appName = 'SmartLabel AR';
+  static const String appName = 'SmartLabel';
   static const String appTagline =
       'Evaluasi kelengkapan label kemasan UMKM secara cepat dan mudah.';
   static const String appPurpose =
@@ -22,6 +22,8 @@ abstract final class AppStrings {
   static const String scannerInactive = 'Scanner belum diaktifkan';
   static const String kelengkapanLabel = 'Kelengkapan Label';
   static const String deteksiKemasan = 'Deteksi Kemasan';
+  static const String bukaPengaturan = 'Buka Pengaturan';
+  static const String cobaLagiKamera = 'Coba Lagi';
   static const String namaProduk = 'Nama Produk';
   static const String produsen = 'Produsen';
   static const String geserUntukMemutar = 'Geser untuk memutar';

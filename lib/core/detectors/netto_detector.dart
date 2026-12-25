@@ -15,19 +15,19 @@ class NettoDetector {
   /// Frasa berat/isi bersih, termasuk variasi OCR yang sering muncul.
   static const String _keywords =
       r'(netto|neto|ntto|nett|'
-      r'berat\s*bersih|brt\.?\s*bersih|beratbersih|'
+      r'berat\s*:?\s*bersih|brt\.?\s*:?\s*bersih|beratbersih|'
       r'isi\s*bersih|isi\s*netto|isi\s*neto|'
       r'net\s*weight|net\s*content[s]?|net\s*wt\.?|'
       r'berat\s*net)';
 
   static const String _keywordAnchor =
       r'\b(?:netto|neto|ntto|nett|'
-      r'berat\s*bersih|brt\.?\s*bersih|beratbersih|'
+      r'berat\s*:?\s*bersih|brt\.?\s*:?\s*bersih|beratbersih|'
       r'isi\s*bersih|isi\s*netto|isi\s*neto|'
       r'net\s*weight|net\s*content[s]?|net\s*wt\.?|'
       r'berat\s*net)\b';
 
-  /// Jendela karakter antara kata kunci netto dan angka berat (OCR stream).
+  /// Cadangan jarak jika kata kunci dan angka ada di frame yang sama.
   static const int _nearWindow = 120;
 
   /// Kata kunci netto diikuti nilai + satuan.
@@ -98,6 +98,8 @@ class NettoDetector {
       text: text,
     );
     if (valueMatch != null) {
+      // Angka + satuan saja belum cukup. Netto yang valid butuh kata kunci
+      // (berat/isi bersih, netto, net weight) apa pun besar angkanya.
       return ParameterResult(
         parameterName: parameterName,
         status: DetectionStatus.needsVerification,
@@ -129,12 +131,31 @@ class NettoDetector {
 
     text = text.replaceAll(RegExp(r'\bnett[o0]\b'), 'netto');
     text = text.replaceAll(RegExp(r'\bnett\s+[o0]\b'), 'netto');
-    text = text.replaceAll(RegExp(r'bers[il1]h'), 'bersih');
+    // Font kemasan sering menukar i, l, dan h pada kata "bersih"
+    // (Bersil, Berslh, Bersihi, Bersihh).
+    text = text.replaceAll(
+      RegExp(r'\b(?:8erat|berat|brat|brt)\s*:?\s*bers[il1h]{1,4}\b'),
+      'berat bersih',
+    );
+    text = text.replaceAll(
+      RegExp(r'\bbers[il1h]{1,4}\b'),
+      'bersih',
+    );
+    text = text.replaceAll(RegExp(r'\bbrsih\b|\b8ersih\b'), 'bersih');
     text = text.replaceAll(RegExp(r'\b8erat\b'), 'berat');
     text = text.replaceAll(RegExp(r'berat\s+8ersih'), 'berat bersih');
     text = text.replaceAll(RegExp(r'berat\s+ber\s+sih'), 'berat bersih');
     text = text.replaceAll(RegExp(r'berat\s+brsih'), 'berat bersih');
     text = text.replaceAll(RegExp(r'brat\s+bersih'), 'berat bersih');
+
+    text = text.replaceAllMapped(
+      RegExp(r'\b(\d+(?:[.,]\d+)?)\s*[9q]r\b'),
+      (m) => '${m[1]} gr',
+    );
+    text = text.replaceAllMapped(
+      RegExp(r'\b(\d+(?:[.,]\d+)?)\s*g\s+r\b'),
+      (m) => '${m[1]} gr',
+    );
 
     text = _normalizeWeightNumbers(text);
 
@@ -179,39 +200,52 @@ class NettoDetector {
   }
 
   /// Kata kunci netto dan angkanya terpisah (umum saat scan stream).
+  ///
+  /// Angka boleh berada jauh dari kata kunci karena teks beberapa frame
+  /// digabung. Angka di tabel nilai gizi tetap diabaikan.
   static ParameterResult? _detectKeywordNearWeight(String text) {
     final keywordRe = RegExp(_keywordAnchor);
     final valueRe = RegExp('($_number)\\s*($_units)\\b');
+    final keywords = keywordRe.allMatches(text).toList(growable: false);
+    if (keywords.isEmpty) return null;
 
-    for (final keyword in keywordRe.allMatches(text)) {
-      final from = (keyword.start - 16).clamp(0, text.length);
-      final to = (keyword.end + _nearWindow).clamp(0, text.length);
-      final window = text.substring(from, to);
+    RegExpMatch? bestValue;
+    RegExpMatch? bestKeyword;
+    var bestDistance = 1 << 30;
 
-      for (final value in valueRe.allMatches(window)) {
-        if (_isZeroWeight(value.group(1))) continue;
+    for (final value in valueRe.allMatches(text)) {
+      if (_isZeroWeight(value.group(1))) continue;
+      if (_isNutritionContextAt(text, value.start, value.end)) continue;
 
-        final absStart = from + value.start;
-        if (_isNutritionContextAt(text, absStart, from + value.end)) {
-          continue;
+      for (final keyword in keywords) {
+        final distance = value.start >= keyword.end
+            ? value.start - keyword.end
+            : keyword.start - value.end;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestValue = value;
+          bestKeyword = keyword;
         }
-
-        final snippetEnd = (from + value.end).clamp(0, text.length);
-        var snippet = text.substring(keyword.start, snippetEnd).trim();
-        if (snippet.length > 80) {
-          snippet = '${snippet.substring(0, 80)}...';
-        }
-
-        return ParameterResult(
-          parameterName: parameterName,
-          status: DetectionStatus.found,
-          confidence: 0.94,
-          detectedText: snippet,
-        );
       }
     }
 
-    return null;
+    final value = bestValue;
+    final keyword = bestKeyword;
+    if (value == null || keyword == null) return null;
+
+    final snippetStart = keyword.start < value.start ? keyword.start : value.start;
+    final snippetEnd = keyword.end > value.end ? keyword.end : value.end;
+    var snippet = text.substring(snippetStart, snippetEnd).trim();
+    if (snippet.length > 80) {
+      snippet = '${keyword.group(0)} ${value.group(0)}'.trim();
+    }
+
+    return ParameterResult(
+      parameterName: parameterName,
+      status: DetectionStatus.found,
+      confidence: 0.94,
+      detectedText: snippet.trim(),
+    );
   }
 
   static RegExpMatch? _firstUsable(
@@ -249,10 +283,17 @@ class NettoDetector {
     return _isNutritionContextAt(text, match.start, match.end);
   }
 
+  /// Angka milik tabel gizi, bukan berat kemasan.
+  ///
+  /// Petunjuk gizi harus menempel di depan angka. Kalau kata kunci netto
+  /// ada di antara petunjuk itu dan angkanya, angka tetap dihitung netto.
   static bool _isNutritionContextAt(String text, int start, int end) {
-    final windowStart = start > 28 ? start - 28 : 0;
-    final windowEnd = (end + 8).clamp(0, text.length);
-    return _nutritionCue.hasMatch(text.substring(windowStart, windowEnd));
+    final windowStart = start > 24 ? start - 24 : 0;
+    final before = text.substring(windowStart, start);
+    final cue = _nutritionCue.firstMatch(before);
+    if (cue == null) return false;
+    final between = before.substring(cue.end);
+    return !RegExp(_keywordAnchor).hasMatch(between);
   }
 
   /// Confidence 0.90–1.00 saat kata kunci + nilai ditemukan.

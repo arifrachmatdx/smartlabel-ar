@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/detectors/bpom_detector.dart';
-import 'package:smartlabelar/core/models/parameter_result.dart';
+import 'package:smartlabel/core/detectors/bpom_detector.dart';
+import 'package:smartlabel/core/models/parameter_result.dart';
 
 void main() {
   late BpomDetector detector;

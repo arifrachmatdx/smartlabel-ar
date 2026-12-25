@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/catalog/product_catalog.dart';
-import 'package:smartlabelar/core/models/parameter_result.dart';
-import 'package:smartlabelar/core/services/scan_evidence_collector.dart';
+import 'package:smartlabel/core/catalog/product_catalog.dart';
+import 'package:smartlabel/core/models/parameter_result.dart';
+import 'package:smartlabel/core/services/scan_evidence_collector.dart';
 
 void main() {
   group('ScanEvidenceCollector', () {

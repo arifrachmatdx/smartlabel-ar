@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_data.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
 import '../core/models/packaging_level.dart';
 import '../core/models/scan_history_entry.dart';
 import '../core/services/scan_history_service.dart';
@@ -42,11 +43,12 @@ class _RiwayatScanScreenState extends State<RiwayatScanScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppText.of(context);
     final entries = _history.entries;
 
     return Scaffold(
       appBar: widget.showAppBar
-          ? AppBar(title: const Text(AppStrings.riwayatScan))
+          ? AppBar(title: Text(text.riwayatScan))
           : null,
       body: SafeArea(
         child: entries.isEmpty
@@ -56,12 +58,12 @@ class _RiwayatScanScreenState extends State<RiwayatScanScreen> {
                 children: [
                   if (!widget.showAppBar) ...[
                     Text(
-                      AppStrings.riwayatScan,
+                      text.riwayatScan,
                       style: theme.textTheme.headlineSmall,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Daftar hasil scan yang pernah Anda simpan.',
+                      text.historyIntro,
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -99,6 +101,7 @@ class _EmptyHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppText.of(context);
 
     return Padding(
       padding: AppSpacing.pagePadding,
@@ -106,7 +109,7 @@ class _EmptyHistory extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!showAppBar) ...[
-            Text(AppStrings.riwayatScan, style: theme.textTheme.headlineSmall),
+            Text(text.riwayatScan, style: theme.textTheme.headlineSmall),
             const SizedBox(height: AppSpacing.sm),
           ],
           const Spacer(),
@@ -120,14 +123,13 @@ class _EmptyHistory extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Belum ada riwayat',
+                  text.historyEmptyTitle,
                   style: theme.textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Setelah scan, buka halaman Hasil lalu tekan Simpan. '
-                  'Hasilnya akan muncul di sini.',
+                  text.historyEmptyBody,
                   style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -153,6 +155,7 @@ class _HistoryListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = AppText.of(context);
     final foundCount = entry.result.parameters
         .where((p) => p.status == LabelStatus.ditemukan)
         .length;
@@ -191,7 +194,12 @@ class _HistoryListTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Level ${level.level} · ${level.foundCount}/${level.totalCount} info · $savedLabel',
+                  text.historyMeta(
+                    level: level.level,
+                    found: level.foundCount,
+                    total: level.totalCount,
+                    when: savedLabel,
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceVariant,
                   ),

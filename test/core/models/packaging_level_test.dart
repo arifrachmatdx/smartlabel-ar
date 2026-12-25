@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/models/packaging_level.dart';
+import 'package:smartlabel/core/models/packaging_level.dart';
 
 void main() {
   group('PackagingLevel', () {

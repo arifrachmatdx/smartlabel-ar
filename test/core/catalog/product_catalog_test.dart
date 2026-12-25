@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartlabelar/core/catalog/product_catalog.dart';
+import 'package:smartlabel/core/catalog/product_catalog.dart';
 
 void main() {
   group('ProductCatalog.match', () {

@@ -1,9 +1,12 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
+import '../core/l10n/scan_notice.dart';
 import '../core/models/parameter_result.dart';
 import '../core/models/scan_result.dart';
 import '../core/services/scan_capture_controller.dart';
@@ -91,6 +94,10 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     widget.onClose?.call();
   }
 
+  Future<void> _openAppSettings() async {
+    await openAppSettings();
+  }
+
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
@@ -110,7 +117,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         extendBodyBehindAppBar: true,
         appBar: widget.showAppBar
             ? AppBar(
-                title: const Text(AppStrings.scan),
+                title: Text(AppText.of(context).scan),
                 backgroundColor: Colors.black54,
                 foregroundColor: Colors.white,
               )
@@ -162,6 +169,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                       if (widget.onClose != null) ...[
                         IconButton(
                           onPressed: widget.onClose,
+                          tooltip: AppText.of(context).close,
                           style: IconButton.styleFrom(
                             backgroundColor: Colors.black45,
                             foregroundColor: Colors.white,
@@ -199,6 +207,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               child: _ScanActions(
                 controller: _controller,
                 onFinish: _finishScan,
+                onOpenSettings: _openAppSettings,
+                onRetryCamera: () => _controller.initialize(autoStart: true),
               ),
             ),
           ],
@@ -256,9 +266,7 @@ class _StatusChip extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              controller.statusMessage ??
-                  controller.errorMessage ??
-                  AppStrings.scannerInactive,
+              AppText.of(context).scanNotice(controller.notice),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -293,7 +301,7 @@ class _ProgressChip extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '$found dari $total parameter ditemukan',
+              AppText.of(context).foundParameters(found, total),
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
@@ -335,7 +343,7 @@ class _FocusChip extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'Fokus: $productName',
+              AppText.of(context).focusLabel(productName),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -367,7 +375,7 @@ class _FoundParametersPanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Parameter ditemukan',
+              AppText.of(context).parametersFoundTitle,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Colors.white,
                   ),
@@ -382,7 +390,7 @@ class _FoundParametersPanel extends StatelessWidget {
                       visualDensity: VisualDensity.compact,
                       backgroundColor: AppColors.statusFoundBg,
                       label: Text(
-                        p.parameterName,
+                        AppText.of(context).parameterName(p.parameterName),
                         style: const TextStyle(
                           color: AppColors.statusFound,
                           fontSize: 11,
@@ -404,14 +412,54 @@ class _ScanActions extends StatelessWidget {
   const _ScanActions({
     required this.controller,
     required this.onFinish,
+    this.onOpenSettings,
+    this.onRetryCamera,
   });
 
   final ScanCaptureController controller;
   final VoidCallback onFinish;
+  final VoidCallback? onOpenSettings;
+  final VoidCallback? onRetryCamera;
 
   @override
   Widget build(BuildContext context) {
     final busy = controller.state == ScanCaptureState.initializingCamera;
+    final permissionDenied = controller.isCameraPermissionDenied &&
+        controller.state == ScanCaptureState.error;
+
+    if (permissionDenied) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: FilledButton.icon(
+              onPressed: onOpenSettings,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primaryDark,
+              ),
+              icon: const Icon(Icons.settings_rounded),
+              label: Text(AppText.of(context).bukaPengaturan),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton(
+              onPressed: busy ? null : onRetryCamera,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white70),
+              ),
+              child: Text(AppText.of(context).cobaLagiKamera),
+            ),
+          ),
+        ],
+      );
+    }
 
     return SizedBox(
       width: double.infinity,
@@ -423,7 +471,7 @@ class _ScanActions extends StatelessWidget {
           foregroundColor: AppColors.primaryDark,
           disabledBackgroundColor: Colors.white24,
         ),
-        child: const Text(AppStrings.deteksiKemasan),
+        child: Text(AppText.of(context).deteksiKemasan),
       ),
     );
   }
@@ -464,7 +512,11 @@ class _FullscreenCameraPreview extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Text(
-          controller.errorMessage ?? 'Preview kamera belum tersedia.',
+          AppText.of(context).scanNotice(
+            controller.errorMessage == null
+                ? const ScanNotice(ScanNoticeKind.previewUnavailable)
+                : controller.notice,
+          ),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Colors.white70,

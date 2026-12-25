@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_data.dart';
 import '../core/constants/app_strings.dart';
+import '../core/l10n/app_text.dart';
 import '../core/services/official_lookup_service.dart';
 
 /// Badge status parameter label dengan warna konsisten.
@@ -13,19 +14,20 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = AppText.of(context);
     final (label, fg, bg) = switch (status) {
       LabelStatus.ditemukan => (
-          'Ditemukan',
+          text.statusFound,
           AppColors.statusFound,
           AppColors.statusFoundBg,
         ),
       LabelStatus.belumTerdeteksi => (
-          'Tidak Ada',
+          text.statusMissing,
           AppColors.statusMissing,
           AppColors.statusMissingBg,
         ),
       LabelStatus.perluVerifikasi => (
-          'Perlu Verifikasi',
+          text.statusVerify,
           AppColors.statusVerify,
           AppColors.statusVerifyBg,
         ),
@@ -77,7 +79,7 @@ class ParameterListTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      parameter.name,
+                      AppText.of(context).parameterName(parameter.name),
                       style: theme.textTheme.titleSmall,
                     ),
                     if (OfficialLookupService.hasOfficialCheck(parameter.name))
@@ -92,7 +94,7 @@ class ParameterListTile extends StatelessWidget {
                           ),
                           icon: const Icon(Icons.open_in_new_rounded, size: 16),
                           label: Text(
-                            OfficialLookupService.buttonLabel(parameter.name),
+                            AppText.of(context).checkButton(parameter.name),
                           ),
                         ),
                       ),
@@ -115,7 +117,9 @@ class ParameterListTile extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Tidak dapat membuka ${OfficialLookupService.buttonLabel(parameter.name)}.',
+          AppText.of(context).cannotOpen(
+            AppText.of(context).checkButton(parameter.name),
+          ),
         ),
       ),
     );
@@ -127,11 +131,11 @@ class CompletenessIndicator extends StatelessWidget {
   const CompletenessIndicator({
     super.key,
     required this.percentage,
-    this.label = AppStrings.kelengkapanLabel,
+    this.label,
   });
 
   final double percentage;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +149,10 @@ class CompletenessIndicator extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: theme.textTheme.titleMedium),
+            Text(
+              label ?? AppText.of(context).kelengkapanLabel,
+              style: theme.textTheme.titleMedium,
+            ),
             Text(
               '${clamped.toInt()}%',
               style: theme.textTheme.titleMedium?.copyWith(

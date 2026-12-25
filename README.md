@@ -6,7 +6,7 @@ Arahkan kamera ke kemasan. Teks label dibaca di perangkat (Google ML Kit OCR), l
 
 ## Package
 
-- Application ID: `id.ac.iwu.smartlabelar`
+- Application ID: `id.ac.incitest.smartlabel`
 - Versi: lihat `pubspec.yaml` (`1.0.0+1`)
 
 ## Menjalankan
@@ -16,10 +16,6 @@ flutter pub get
 flutter run
 ```
 
-## Rilis Play Store
-
-Panduan lengkap ada di [`store/PLAY_STORE.md`](store/PLAY_STORE.md).
-
-Kebijakan privasi (HTTPS untuk Play Console):
+## Kebijakan privasi
 
 https://arif-rachmatdx.gitlab.io/smartlabel/privacy/

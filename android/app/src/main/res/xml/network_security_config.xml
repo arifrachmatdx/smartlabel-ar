@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Localhost only: model_viewer_plus serves GLB via a loopback HTTP proxy. -->
+<!-- model_viewer_plus loads GLB via http://127.0.0.1; WebView does not
+     treat IP addresses as domain-config hosts, so cleartext must be
+     allowed at base-config. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">localhost</domain>
-        <domain includeSubdomains="true">127.0.0.1</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>
